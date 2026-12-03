@@ -21,6 +21,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.netapp_snapshots : (
+        can(regex("^[\\da-zA-Z][-_\\da-zA-Z]{3,63}$", v.name))
+      )
+    ])
+    error_message = "must be between 4 and 64 characters in length and start with letters or numbers and contains only letters, numbers, underscore or hyphens"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.netapp_snapshots : (
         length(v.resource_group_name) <= 90
       )
     ])
@@ -42,6 +50,38 @@ EOT
     ])
     error_message = "[from resourcegroups.ValidateName: invalid when len(value) == 0]"
   }
-  # Note: 6 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  validation {
+    condition = alltrue([
+      for k, v in var.netapp_snapshots : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.netapp_snapshots : (
+        can(regex("^[-_\\da-zA-Z]{3,64}$", v.account_name))
+      )
+    ])
+    error_message = "must be between 3 and 64 characters in length and contains only letters, numbers, underscore or hyphens"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.netapp_snapshots : (
+        can(regex("^[\\da-zA-Z][-_\\da-zA-Z]{2,63}$", v.pool_name))
+      )
+    ])
+    error_message = "must be between 3 and 64 characters in length and start with letters or numbers and contains only letters, numbers, underscore or hyphens"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.netapp_snapshots : (
+        can(regex("^[a-zA-Z][-_\\da-zA-Z]{0,63}$", v.volume_name))
+      )
+    ])
+    error_message = "must be between 1 and 64 characters in length and start with letters and contains only letters, numbers, underscore or hyphens"
+  }
+  # Note: 1 additional provider-side validator is enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
