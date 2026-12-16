@@ -71,6 +71,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.netapp_snapshots : (
+        length(trimspace(v.location)) > 0
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.netapp_snapshots : (
         can(regex("^[-_\\da-zA-Z]{3,64}$", v.account_name))
       )
     ])
@@ -92,6 +100,5 @@ EOT
     ])
     error_message = "must be between 1 and 64 characters in length and start with letters and contains only letters, numbers, underscore or hyphens"
   }
-  # Note: 1 additional provider-side validator is enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
